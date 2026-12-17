@@ -13,8 +13,10 @@ Web open source untuk mengubah suara dari mikrofon menjadi teks secara langsung 
 - Saat halaman dibuka, langsung meminta izin mikrofon yang dibutuhkan. Hanya izin mikrofon yang diminta — bukan kamera, lokasi, atau notifikasi.
 - Setelah izin diberikan, track mikrofon segera dihentikan; perekaman/pengenalan suara baru dimulai setelah tombol mic ditekan.
 - Teks sementara (interim) tampil saat masih berbicara.
-- Hasil tampil per segmen dengan cap waktu, bisa diedit atau dihapus per segmen.
-- Salin hasil, unduh sebagai TXT, atau unduh sebagai SRT untuk subtitle.
+- Selama mic aktif, hasil tetap satu paragraf mengalir yang bisa diedit — tidak ada paragraf baru karena jeda. Paragraf baru hanya dimulai setelah user menekan Stop lalu memulai lagi.
+- Jeda bicara otomatis menjadi tanda baca: jeda sekitar 0,8–1,8 detik menjadi koma, jeda di atas 1,8 detik menjadi titik dengan huruf kapital berikutnya.
+- Sesi hanya berhenti bila user menekan Stop secara manual; bila browser menghentikan pengenalan suara di tengah jeda, sesi lanjut otomatis di paragraf yang sama.
+- Salin hasil, unduh sebagai TXT (satu paragraf per sesi), atau unduh sebagai SRT untuk subtitle (cap waktu per potongan ucapan tetap disimpan internal).
 - Pilihan bahasa selain Bahasa Indonesia.
 - Banner dan tombol “Izinkan Mikrofon” bila permintaan izin otomatis diblokir atau ditolak browser.
 

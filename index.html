@@ -287,80 +287,60 @@
       .site-footer a { color: var(--accent); font-weight: 700; text-decoration: none; }
       .site-footer a:hover { text-decoration: underline; }
 
-      .segments { display: grid; gap: 8px; }
-      .segment {
-        display: grid;
-        grid-template-columns: 118px minmax(0, 1fr) 38px;
-        gap: 10px;
-        align-items: start;
-        padding: 10px 8px 10px 12px;
+      .paragraphs { display: grid; gap: 10px; }
+      .paragraph {
+        padding: 10px 12px 14px 16px;
         border-radius: 14px;
         background: var(--panel-2);
         border: 1px solid transparent;
       }
-      .segment:hover { border-color: var(--line); }
-      .segment-time {
+      .paragraph:hover { border-color: var(--line); }
+      .paragraph:focus-within, .paragraph.active { border-color: var(--accent); background: var(--panel); }
+      .paragraph-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        margin-bottom: 2px;
+      }
+      .paragraph-time {
         font-family: "IBM Plex Mono", ui-monospace, monospace;
         font-size: 0.78rem;
         color: var(--accent);
         background: var(--accent-soft);
         border-radius: 8px;
         padding: 5px 7px;
-        text-align: center;
-        margin-top: 4px;
         font-variant-numeric: tabular-nums;
         white-space: nowrap;
       }
-      .segment-text {
-        width: 100%;
-        border: none;
-        background: transparent;
-        resize: none;
-        overflow: hidden;
-        font-size: 1.02rem;
-        line-height: 1.55;
-        padding: 4px 2px;
-        field-sizing: content;
-      }
-      .segment-text:focus { outline: none; }
-      .segment:focus-within { border-color: var(--accent); background: var(--panel); }
-      .segment-del {
-        width: 38px; height: 38px;
+      .paragraph-del {
+        width: 34px; height: 34px;
         border: none;
         border-radius: 10px;
         background: transparent;
         color: var(--faint);
         display: grid;
         place-items: center;
+        flex: none;
       }
-      .segment-del:hover { color: var(--rec); background: var(--rec-soft); }
-      .segment-del svg { width: 17px; height: 17px; }
-
-      .interim {
-        display: none;
-        grid-template-columns: 118px minmax(0, 1fr) 38px;
-        gap: 10px;
-        align-items: start;
-        padding: 10px 8px 10px 12px;
-        border-radius: 14px;
-        border: 1px dashed var(--line);
+      .paragraph-del:hover { color: var(--rec); background: var(--rec-soft); }
+      .paragraph-del svg { width: 17px; height: 17px; }
+      .paragraph-body {
+        margin: 0;
+        font-size: 1.06rem;
+        line-height: 1.7;
+        cursor: text;
+        min-height: 1.7em;
       }
-      .interim.show { display: grid; }
-      .interim .segment-time { color: var(--muted); background: var(--panel-2); }
+      .paragraph-text {
+        outline: none;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+      }
       .interim-text {
-        font-size: 1.02rem;
-        line-height: 1.55;
-        padding: 4px 2px;
         color: var(--muted);
         font-style: italic;
-        min-height: 1.55em;
-      }
-      .interim-text .dots::after {
-        content: "";
-        animation: dots 1.2s steps(4) infinite;
-      }
-      @keyframes dots {
-        0% { content: ""; } 25% { content: "."; } 50% { content: ".."; } 75% { content: "..."; }
+        overflow-wrap: anywhere;
       }
 
       .empty {
@@ -411,16 +391,14 @@
         .mic-wrap, .mic-btn { width: 92px; height: 92px; }
         .mic-btn svg { width: 40px; height: 40px; }
         .transcript-panel { padding: 16px 14px; min-height: 360px; }
-        .segment, .interim { grid-template-columns: minmax(0, 1fr) 38px; }
-        .segment-time { grid-column: 1; justify-self: start; margin-top: 0; }
-        .segment-text, .interim-text { grid-column: 1; }
-        .segment-del { grid-column: 2; grid-row: 1 / span 2; }
+        .paragraph { padding: 8px 10px 12px 14px; }
+        .paragraph-body { font-size: 1.02rem; }
         .actions { width: 100%; }
         .actions .btn { flex: 1 1 auto; justify-content: center; padding: 8px 10px; }
       }
 
       @media (prefers-reduced-motion: reduce) {
-        .mic-ring, .status-dot, .interim-text .dots::after { animation: none !important; }
+        .mic-ring, .status-dot { animation: none !important; }
         .mic-btn, .toast { transition: none; }
       }
     </style>
@@ -455,7 +433,7 @@
         </div>
 
         <p class="mic-caption" id="micCaption">Tekan untuk mulai bicara</p>
-        <p class="mic-hint" id="micHint">Suara dari mikrofon langsung diubah jadi teks. Ucapkan tanda baca seperti &ldquo;titik&rdquo; atau &ldquo;koma&rdquo; bila perlu.</p>
+        <p class="mic-hint" id="micHint">Suara langsung jadi teks dalam satu paragraf. Jeda pendek otomatis jadi koma, jeda lebih lama jadi titik — sesi hanya berhenti saat kamu menekan Stop.</p>
 
         <div class="banner perm-banner" id="permBanner" role="alert">
           <b id="permTitle">Izin mikrofon dibutuhkan</b>
@@ -483,11 +461,11 @@
           </div>
           <label class="check" for="capToggle">
             <input type="checkbox" id="capToggle" checked />
-            <span>Huruf kapital di awal tiap segmen</span>
+            <span>Huruf kapital di awal kalimat</span>
           </label>
           <div class="stats">
             <div class="stat"><b id="wordCount">0</b><span>kata</span></div>
-            <div class="stat"><b id="segmentCount">0</b><span>segmen</span></div>
+            <div class="stat"><b id="paragraphCount">0</b><span>paragraf</span></div>
           </div>
         </div>
       </section>
@@ -518,13 +496,7 @@
 
         <div class="banner" id="banner" role="alert"></div>
 
-        <div class="segments" id="segments"></div>
-
-        <div class="interim" id="interimRow" aria-hidden="true">
-          <span class="segment-time" id="interimTime">00:00</span>
-          <div class="interim-text"><span id="interimText"></span><span class="dots"></span></div>
-          <span></span>
-        </div>
+        <div class="paragraphs" id="paragraphs"></div>
 
         <div class="empty" id="emptyState">
           <div>
@@ -534,14 +506,14 @@
               <path d="M12 17.5V21"></path>
               <path d="M8.5 21h7"></path>
             </svg>
-            <p><b>Belum ada transkrip.</b><br />Tekan tombol mikrofon, izinkan akses mikrofon, lalu mulai bicara. Hasilnya muncul di sini per segmen lengkap dengan waktunya, dan bisa diedit sebelum disalin atau diunduh.</p>
+            <p><b>Belum ada transkrip.</b><br />Tekan tombol mikrofon, izinkan akses mikrofon, lalu mulai bicara. Hasilnya mengalir dalam satu paragraf — jeda pendek jadi koma, jeda lama jadi titik — dan bisa diedit sebelum disalin atau diunduh. Paragraf baru hanya dimulai setelah kamu menekan Stop lalu mulai lagi.</p>
           </div>
         </div>
 
         <p class="privacy-note">
           Halaman ini tidak menyimpan audio dan tidak punya server sendiri. Pengenalan suara dijalankan oleh browser
-          (di Chrome, suara diproses layanan pengenalan suara Google), jadi butuh koneksi internet. Unduhan SRT memakai
-          cap waktu tiap segmen, siap dipakai sebagai subtitle.
+          (di Chrome, suara diproses layanan pengenalan suara Google), jadi butuh koneksi internet. Salin dan unduhan TXT berisi satu paragraf per sesi; unduhan SRT memakai
+          cap waktu tiap potongan ucapan, siap dipakai sebagai subtitle.
         </p>
       </section>
     </main>
@@ -576,12 +548,9 @@
           lang: document.getElementById("langSelect"),
           cap: document.getElementById("capToggle"),
           wordCount: document.getElementById("wordCount"),
-          segmentCount: document.getElementById("segmentCount"),
+          paragraphCount: document.getElementById("paragraphCount"),
           banner: document.getElementById("banner"),
-          segments: document.getElementById("segments"),
-          interimRow: document.getElementById("interimRow"),
-          interimText: document.getElementById("interimText"),
-          interimTime: document.getElementById("interimTime"),
+          paragraphs: document.getElementById("paragraphs"),
           empty: document.getElementById("emptyState"),
           copyBtn: document.getElementById("copyBtn"),
           txtBtn: document.getElementById("txtBtn"),
@@ -591,16 +560,25 @@
           toast: document.getElementById("toast")
         };
 
-        var segments = []; // {start: ms, end: ms, text: string}
+        // Satu paragraf per sesi mic. chunks menyimpan cap waktu tiap
+        // potongan ucapan untuk SRT; tampilan & TXT tetap satu paragraf.
+        var paragraphs = []; // {text, composedText, chunks:[{start,end,text}], startMs, endMs, el, textEl, interimEl, timeEl}
+        var currentParagraph = null; // paragraf sesi yang sedang aktif
         var recognition = null;
         var shouldListen = false;   // user intent
         var isListening = false;    // engine state
+        var finalizing = false;     // Stop manual ditekan, menunggu hasil final terakhir
+        var finalizeTimer = null;
         var restartTimer = null;
         var failStreak = 0;
         var baseOffsetMs = 0;       // accumulated time from previous runs
         var runStartedAt = null;    // Date.now() when current run began
         var tickTimer = null;
-        var currentSegStartMs = null; // when the in-progress utterance began
+        var currentChunkStartMs = null; // awal potongan ucapan yang sedang berjalan
+        var chunkHadInterim = false;
+        var pendingGapMs = null;    // jeda sebelum potongan ucapan ini mulai
+        var lastSpeechAtMs = null;  // aktivitas suara terakhir (interim/speechend)
+        var interimRaw = "";
         var lastFinalText = "";
         var lastFinalAt = 0;
         var clearArmed = false;
@@ -608,6 +586,10 @@
         var toastTimer = null;
         var micPermission = "unknown"; // unknown | granted | denied | unavailable
         var requestingMic = false;
+
+        // Ambang jeda untuk tanda baca otomatis.
+        var COMMA_GAP_MS = 800;    // jeda >= 0,8 detik -> koma
+        var PERIOD_GAP_MS = 1800;  // jeda >= 1,8 detik -> titik + huruf kapital
 
         /* ---------- helpers ---------- */
 
@@ -683,8 +665,8 @@
           hideBanner();
           if (!shouldListen) {
             setStatus("ready", "Mikrofon siap");
-            els.micCaption.textContent = segments.length
-              ? "Tekan untuk lanjut bicara"
+            els.micCaption.textContent = hasTranscriptText()
+              ? "Tekan untuk mulai paragraf baru"
               : "Mikrofon siap — tekan untuk mulai bicara";
           }
         }
@@ -752,112 +734,335 @@
 
         function updateTimer() {
           els.timer.textContent = fmtClock(elapsedMs());
-          if (els.interimRow.classList.contains("show")) {
-            els.interimTime.textContent = fmtClock(currentSegStartMs === null ? elapsedMs() : currentSegStartMs);
-          }
+        }
+
+        function hasTranscriptText() {
+          return paragraphs.some(function (p) { return p.text.trim(); });
         }
 
         function updateStatsAndButtons() {
           var words = 0;
-          segments.forEach(function (seg) {
-            var t = seg.text.trim();
-            if (t) words += t.split(/\s+/).length;
+          var count = 0;
+          paragraphs.forEach(function (p) {
+            var t = p.text.trim();
+            if (t) {
+              count++;
+              words += t.split(/\s+/).length;
+            }
           });
           els.wordCount.textContent = words.toLocaleString("id-ID");
-          els.segmentCount.textContent = segments.length;
-          var has = segments.length > 0;
+          els.paragraphCount.textContent = count;
+          var has = count > 0;
           els.copyBtn.disabled = !has;
           els.txtBtn.disabled = !has;
           els.srtBtn.disabled = !has;
-          els.clearBtn.disabled = !has && !shouldListen;
-          els.empty.style.display = has || shouldListen ? "none" : "grid";
+          els.clearBtn.disabled = finalizing || (!has && !shouldListen);
+          els.empty.style.display = has || shouldListen || paragraphs.length ? "none" : "grid";
         }
 
-        function autoResize(ta) {
-          ta.style.height = "auto";
-          ta.style.height = ta.scrollHeight + "px";
+        /* ---------- paragraf: satu per sesi ----------
+           Selama mic aktif, semua hasil final menyambung ke paragraf yang
+           sama; teks interim tampil menyambung di paragraf itu juga.
+           Paragraf baru hanya dibuat saat sesi dimulai lagi setelah user
+           menekan Stop. Tanda baca otomatis mengikuti lama jeda, dan baru
+           ditulis saat ucapan berikutnya benar-benar masuk — jadi tidak
+           ada koma/titik menggantung bila user langsung Stop. */
+
+        function capitalizeFirst(text) {
+          return text.charAt(0).toUpperCase() + text.slice(1);
         }
 
-        /* ---------- segments UI ---------- */
+        function decapitalizeFirst(text) {
+          var firstWord = text.split(/\s+/)[0] || "";
+          if (firstWord.length > 1 && firstWord === firstWord.toUpperCase()) return text; // akronim
+          if (firstWord === "I") return text;
+          return text.charAt(0).toLowerCase() + text.slice(1);
+        }
 
-        function renderSegment(seg, index) {
+        var TERMINAL_RE = /[.!?…]["'”’)\]]?$/;
+        var CLAUSE_END_RE = /[,;:]$/;
+
+        // Tanda baca + kapitalisasi untuk potongan ucapan berikutnya,
+        // berdasarkan akhir teks saat ini dan lama jeda sebelum ucapan ini.
+        // Tidak menggandakan tanda baca yang sudah ada.
+        function joinStyle(existingText, gapMs) {
+          var existing = existingText.trim();
+          if (!existing) return { punct: "", capitalize: els.cap.checked };
+          if (TERMINAL_RE.test(existing)) return { punct: "", capitalize: els.cap.checked };
+          if (CLAUSE_END_RE.test(existing)) return { punct: "", capitalize: false };
+          if (gapMs !== null && gapMs >= PERIOD_GAP_MS) return { punct: ".", capitalize: els.cap.checked };
+          if (gapMs !== null && gapMs >= COMMA_GAP_MS) return { punct: ",", capitalize: false };
+          return { punct: "", capitalize: false };
+        }
+
+        function caretOffset(el) {
+          var sel = window.getSelection();
+          if (!sel || !sel.rangeCount) return null;
+          var range = sel.getRangeAt(0);
+          if (!el.contains(range.startContainer)) return null;
+          var pre = range.cloneRange();
+          pre.selectNodeContents(el);
+          pre.setEnd(range.startContainer, range.startOffset);
+          return pre.toString().length;
+        }
+
+        function restoreCaret(el, offset) {
+          var sel = window.getSelection();
+          if (!sel) return;
+          var node = el.firstChild;
+          var range = document.createRange();
+          if (node && node.nodeType === 3) {
+            range.setStart(node, Math.min(offset, node.length));
+          } else {
+            range.setStart(el, 0);
+          }
+          range.collapse(true);
+          sel.removeAllRanges();
+          sel.addRange(range);
+        }
+
+        // Tulis p.text ke elemen tanpa menggeser kursor bila sedang diedit.
+        function syncParagraphText(p) {
+          var focused = document.activeElement === p.textEl;
+          var offset = focused ? caretOffset(p.textEl) : null;
+          var oldLength = p.textEl.textContent.length;
+          if (p.textEl.textContent !== p.text) p.textEl.textContent = p.text;
+          if (focused && offset !== null) {
+            restoreCaret(p.textEl, offset >= oldLength ? p.text.length : offset);
+          }
+        }
+
+        function updateParagraphTime(p) {
+          p.timeEl.textContent =
+            fmtClock(p.startMs) + "–" + fmtClock(p.endMs === null ? p.startMs : p.endMs);
+        }
+
+        function renderParagraph(p) {
           var row = document.createElement("div");
-          row.className = "segment";
+          row.className = "paragraph" + (p === currentParagraph ? " active" : "");
+
+          var head = document.createElement("div");
+          head.className = "paragraph-head";
 
           var time = document.createElement("span");
-          time.className = "segment-time";
-          time.textContent = fmtClock(seg.start) + "–" + fmtClock(seg.end);
-          time.title = "Waktu segmen";
-
-          var ta = document.createElement("textarea");
-          ta.className = "segment-text";
-          ta.rows = 1;
-          ta.value = seg.text;
-          ta.setAttribute("aria-label", "Teks segmen " + (index + 1) + ", bisa diedit");
-          ta.addEventListener("input", function () {
-            seg.text = ta.value;
-            autoResize(ta);
-            updateStatsAndButtons();
-          });
+          time.className = "paragraph-time";
+          time.title = "Waktu sesi";
 
           var del = document.createElement("button");
           del.type = "button";
-          del.className = "segment-del";
-          del.setAttribute("aria-label", "Hapus segmen " + (index + 1));
+          del.className = "paragraph-del";
+          del.setAttribute("aria-label", "Hapus paragraf");
           del.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg>';
-          del.addEventListener("click", function () {
-            var i = segments.indexOf(seg);
-            if (i >= 0) segments.splice(i, 1);
-            renderAllSegments();
-            showToast("Segmen dihapus");
+          del.addEventListener("click", function () { deleteParagraph(p); });
+
+          head.appendChild(time);
+          head.appendChild(del);
+
+          var body = document.createElement("p");
+          body.className = "paragraph-body";
+
+          var textEl = document.createElement("span");
+          textEl.className = "paragraph-text";
+          textEl.contentEditable = "true";
+          textEl.setAttribute("role", "textbox");
+          textEl.setAttribute("aria-multiline", "true");
+          textEl.setAttribute("aria-label", "Teks paragraf, bisa diedit");
+          textEl.textContent = p.text;
+          textEl.addEventListener("input", function () {
+            // Tetap satu paragraf: baris baru dari edit/paste jadi spasi.
+            p.text = textEl.textContent.replace(/\u00a0/g, " ").replace(/\r?\n/g, " ");
+            updateStatsAndButtons();
+            if (p === currentParagraph) renderInterim();
+          });
+          textEl.addEventListener("keydown", function (e) {
+            if (e.key === "Enter") {
+              e.preventDefault();
+              document.execCommand("insertText", false, " ");
+            }
+          });
+          textEl.addEventListener("paste", function (e) {
+            e.preventDefault();
+            var clip = e.clipboardData || window.clipboardData;
+            var text = clip ? clip.getData("text").replace(/\s*\r?\n\s*/g, " ") : "";
+            document.execCommand("insertText", false, text);
           });
 
-          row.appendChild(time);
-          row.appendChild(ta);
-          row.appendChild(del);
-          els.segments.appendChild(row);
-          autoResize(ta);
+          var interimEl = document.createElement("span");
+          interimEl.className = "interim-text";
+          interimEl.setAttribute("aria-hidden", "true");
+
+          body.appendChild(textEl);
+          body.appendChild(interimEl);
+          body.addEventListener("click", function (e) {
+            if (e.target !== textEl) {
+              textEl.focus();
+              restoreCaret(textEl, p.text.length);
+            }
+          });
+
+          row.appendChild(head);
+          row.appendChild(body);
+          p.el = row;
+          p.textEl = textEl;
+          p.interimEl = interimEl;
+          p.timeEl = time;
+          els.paragraphs.appendChild(row);
+          updateParagraphTime(p);
           return row;
         }
 
-        function renderAllSegments() {
-          els.segments.innerHTML = "";
-          segments.forEach(renderSegment);
+        function createParagraph(isCurrent) {
+          var p = {
+            text: "",
+            composedText: "",
+            chunks: [],
+            startMs: elapsedMs(),
+            endMs: null,
+            el: null,
+            textEl: null,
+            interimEl: null,
+            timeEl: null
+          };
+          paragraphs.push(p);
+          if (isCurrent) currentParagraph = p;
+          renderParagraph(p);
           updateStatsAndButtons();
+          return p;
         }
 
-        function addSegment(text, startMs, endMs) {
-          var clean = text.replace(/\s+/g, " ").trim();
-          if (!clean) return;
-          if (els.cap.checked) {
-            clean = clean.charAt(0).toUpperCase() + clean.slice(1);
+        function deleteParagraph(p) {
+          var i = paragraphs.indexOf(p);
+          if (i >= 0) paragraphs.splice(i, 1);
+          if (p.el) p.el.remove();
+          if (p === currentParagraph) {
+            currentParagraph = null;
+            // Sesi masih berjalan: lanjutkan sesi yang sama di paragraf kosong.
+            if (shouldListen) {
+              createParagraph(true);
+              renderInterim();
+            }
           }
+          updateStatsAndButtons();
+          showToast("Paragraf dihapus");
+        }
+
+        // Sambungkan satu hasil final ke paragraf sesi ini, lengkap dengan
+        // koma/titik otomatis dari jeda sebelum ucapan ini dimulai.
+        function appendFinal(rawText, startMs, endMs) {
+          var clean = rawText.replace(/\s+/g, " ").trim();
+          if (!clean) return;
           // Guard against the engine re-emitting the same final right after a restart.
           var now = Date.now();
           if (clean === lastFinalText && now - lastFinalAt < 800) return;
           lastFinalText = clean;
           lastFinalAt = now;
 
+          var p = currentParagraph;
+          if (!p) {
+            if (!shouldListen) return; // hasil telat setelah sesi selesai/dihapus
+            p = createParagraph(true);
+          }
+
+          var existing = p.text.trim();
+          var style = joinStyle(existing, pendingGapMs);
+          var chunkText = clean;
+          if (style.capitalize) chunkText = capitalizeFirst(clean);
+          else if (existing && els.cap.checked) chunkText = decapitalizeFirst(clean);
+
+          // Tanda baca jeda menempel di akhir potongan sebelumnya, supaya
+          // cue SRT sebelumnya ikut bertanda baca dan cue ini bersih.
+          if (style.punct && p.chunks.length) {
+            var last = p.chunks[p.chunks.length - 1];
+            var lastText = last.text.trim();
+            if (lastText && !/[.!?,;:…]$/.test(lastText)) last.text = lastText + style.punct;
+          }
+
           if (endMs <= startMs) endMs = startMs + 800;
-          var seg = { start: startMs, end: endMs, text: clean };
-          segments.push(seg);
-          renderSegment(seg, segments.length - 1);
+          p.chunks.push({ start: startMs, end: endMs, text: chunkText });
+          p.text = existing ? existing + style.punct + " " + chunkText : chunkText;
+          var composed = p.composedText.trim();
+          p.composedText = composed ? composed + style.punct + " " + chunkText : chunkText;
+          p.endMs = endMs;
+
+          syncParagraphText(p);
+          updateParagraphTime(p);
           updateStatsAndButtons();
-          // Keep the newest segment in view while dictating.
-          els.interimRow.scrollIntoView({ block: "nearest", behavior: "smooth" });
+          if (!p.el.contains(document.activeElement)) {
+            p.el.scrollIntoView({ block: "nearest", behavior: "smooth" });
+          }
+        }
+
+        function renderInterim() {
+          var p = currentParagraph;
+          if (!p || !p.interimEl) return;
+          if (!interimRaw) {
+            p.interimEl.textContent = shouldListen && !p.text.trim() ? "Mendengarkan…" : "";
+            return;
+          }
+          var existing = p.text.trim();
+          var style = joinStyle(existing, pendingGapMs);
+          var display = interimRaw;
+          if (style.capitalize) display = capitalizeFirst(display);
+          else if (existing && els.cap.checked) display = decapitalizeFirst(display);
+          p.interimEl.textContent = (existing ? style.punct + " " : "") + display;
         }
 
         function setInterim(text) {
-          if (text) {
-            els.interimText.textContent = text;
-            els.interimRow.classList.add("show");
-            els.interimRow.setAttribute("aria-hidden", "false");
+          interimRaw = text || "";
+          renderInterim();
+        }
+
+        function markSpeechStart() {
+          if (currentChunkStartMs !== null) return;
+          currentChunkStartMs = elapsedMs();
+          pendingGapMs = lastSpeechAtMs === null
+            ? null
+            : Math.max(0, currentChunkStartMs - lastSpeechAtMs);
+          chunkHadInterim = false;
+        }
+
+        function resetChunk() {
+          currentChunkStartMs = null;
+          pendingGapMs = null;
+          chunkHadInterim = false;
+        }
+
+        function withClosingPeriod(text) {
+          var t = text.trim();
+          if (!t || TERMINAL_RE.test(t)) return text;
+          if (CLAUSE_END_RE.test(t)) return t.slice(0, -1) + ".";
+          return t + ".";
+        }
+
+        // Tutup paragraf sesi ini. Titik penutup hanya ditambah saat user
+        // menghentikan sesi manual dan paragraf belum bertanda akhir.
+        function finalizeCurrentParagraph(addClosingPeriod) {
+          var p = currentParagraph;
+          currentParagraph = null;
+          interimRaw = "";
+          resetChunk();
+          lastSpeechAtMs = null;
+          if (!p) return;
+          if (p.interimEl) p.interimEl.textContent = "";
+          if (p.el) p.el.classList.remove("active");
+          if (!p.text.trim()) {
+            var i = paragraphs.indexOf(p);
+            if (i >= 0) paragraphs.splice(i, 1);
+            if (p.el) p.el.remove();
           } else {
-            els.interimText.textContent = "";
-            els.interimRow.classList.remove("show");
-            els.interimRow.setAttribute("aria-hidden", "true");
+            if (p.endMs === null) p.endMs = elapsedMs();
+            if (addClosingPeriod) {
+              p.text = withClosingPeriod(p.text);
+              p.composedText = withClosingPeriod(p.composedText);
+              if (p.chunks.length) {
+                var last = p.chunks[p.chunks.length - 1];
+                last.text = withClosingPeriod(last.text);
+              }
+              syncParagraphText(p);
+            }
+            updateParagraphTime(p);
           }
-          updateTimer();
+          updateStatsAndButtons();
         }
 
         /* ---------- recognition engine ---------- */
@@ -874,6 +1079,9 @@
             setStatus("listening", "Mendengarkan…");
           };
 
+          rec.onspeechstart = function () { markSpeechStart(); };
+          rec.onspeechend = function () { lastSpeechAtMs = elapsedMs(); };
+
           rec.onresult = function (event) {
             failStreak = 0;
             var interim = "";
@@ -882,15 +1090,35 @@
               var transcript = result[0] ? result[0].transcript : "";
               if (result.isFinal) {
                 var endMs = elapsedMs();
-                var startMs = currentSegStartMs === null
-                  ? Math.max(0, endMs - 1500)
-                  : currentSegStartMs;
-                addSegment(transcript, startMs, endMs);
-                currentSegStartMs = null;
-              } else {
-                if (currentSegStartMs === null && transcript.trim()) {
-                  currentSegStartMs = elapsedMs();
+                var startMs;
+                if (currentChunkStartMs === null) {
+                  // Tidak ada interim/speechstart: perkirakan awal ucapan,
+                  // jeda dihitung dari perkiraan itu.
+                  startMs = Math.max(0, endMs - 1500);
+                  pendingGapMs = lastSpeechAtMs === null
+                    ? null
+                    : Math.max(0, startMs - lastSpeechAtMs);
+                } else {
+                  startMs = currentChunkStartMs;
                 }
+                var hadInterim = chunkHadInterim;
+                appendFinal(transcript, startMs, endMs);
+                // Hasil final bisa telat datang; jeda diukur dari aktivitas
+                // suara terakhir, bukan dari kedatangan final ini.
+                if (!hadInterim) lastSpeechAtMs = endMs;
+                resetChunk();
+              } else if (transcript.trim()) {
+                if (currentChunkStartMs === null) {
+                  markSpeechStart();
+                } else if (!chunkHadInterim && elapsedMs() - currentChunkStartMs > 1200) {
+                  // speechstart tadi kemungkinan bunyi lain; hitung jeda dari sekarang.
+                  currentChunkStartMs = elapsedMs();
+                  pendingGapMs = lastSpeechAtMs === null
+                    ? null
+                    : Math.max(0, currentChunkStartMs - lastSpeechAtMs);
+                }
+                chunkHadInterim = true;
+                lastSpeechAtMs = elapsedMs();
                 interim += transcript;
               }
             }
@@ -945,10 +1173,16 @@
 
           rec.onend = function () {
             isListening = false;
-            setInterim("");
+            if (finalizing) {
+              finishStop(false);
+              return;
+            }
             if (shouldListen) {
-              // Browser ended the session on its own (pause, timeout) — resume
-              // automatically until the user presses Stop.
+              // Browser menghentikan sesi sendiri (jeda/timeout): mulai lagi
+              // otomatis dan lanjutkan paragraf yang sama. Sesi hanya
+              // berhenti bila user menekan Stop manual.
+              resetChunk();
+              setInterim("");
               var delay = Math.min(250 + failStreak * 600, 3000);
               clearTimeout(restartTimer);
               restartTimer = setTimeout(startEngine, delay);
@@ -970,22 +1204,28 @@
 
         function startListening() {
           if (!SR) return;
+          if (finalizing) finishStop(false, true);
           hideBanner();
           shouldListen = true;
           failStreak = 0;
-          currentSegStartMs = null;
+          resetChunk();
+          lastSpeechAtMs = null;
+          interimRaw = "";
           if (!recognition) recognition = buildRecognition();
           runStartedAt = Date.now();
           clearInterval(tickTimer);
           tickTimer = setInterval(updateTimer, 250);
           updateTimer();
+          // Paragraf baru hanya dimulai di awal sesi (setelah Stop manual).
+          createParagraph(true);
+          renderInterim();
 
           els.micBtn.classList.add("recording");
           els.micBtn.setAttribute("aria-pressed", "true");
-          els.micBtn.setAttribute("aria-label", "Berhenti mendengarkan");
+          els.micBtn.setAttribute("aria-label", "Berhenti mendengarkan (Stop)");
           els.panel.classList.add("listening-on");
-          els.micCaption.textContent = "Mendengarkan — tekan untuk berhenti";
-          els.micHint.textContent = "Bicara dengan jelas dekat mikrofon. Jeda sebentar tidak masalah, sesi lanjut otomatis sampai kamu menekan berhenti.";
+          els.micCaption.textContent = "Mendengarkan — tekan Stop untuk berhenti";
+          els.micHint.textContent = "Bicara dengan jelas dekat mikrofon. Jeda pendek jadi koma, jeda lama jadi titik, dan teks tetap satu paragraf sampai kamu menekan Stop.";
           els.lang.disabled = true;
           setStatus("listening", "Mendengarkan…");
           updateStatsAndButtons();
@@ -1001,25 +1241,55 @@
           }
           clearInterval(tickTimer);
           updateTimer();
-          setInterim("");
-          currentSegStartMs = null;
+          if (!fromError && recognition && isListening) {
+            // Stop manual: beri kesempatan hasil final terakhir masuk ke
+            // paragraf yang sama, baru sesi ditutup dengan titik penutup.
+            finalizing = true;
+            els.micBtn.disabled = true;
+            els.micCaption.textContent = "Menghentikan…";
+            els.micHint.textContent = "Menyelesaikan kata terakhir sebelum sesi ditutup.";
+            setStatus("listening", "Menyelesaikan…");
+            updateStatsAndButtons();
+            try {
+              recognition.stop();
+            } catch (e) {
+              finishStop(false);
+              return;
+            }
+            clearTimeout(finalizeTimer);
+            finalizeTimer = setTimeout(function () { finishStop(false, true); }, 1600);
+            return;
+          }
+          finishStop(fromError);
+        }
+
+        function finishStop(fromError, abortEngine) {
+          clearTimeout(finalizeTimer);
+          finalizing = false;
           if (recognition && isListening) {
-            try { recognition.stop(); } catch (e) { /* already stopped */ }
+            try {
+              if (abortEngine) recognition.abort();
+              else recognition.stop();
+            } catch (e) { /* already stopped */ }
           }
           isListening = false;
+          els.micBtn.disabled = false;
+          finalizeCurrentParagraph(!fromError);
 
           els.micBtn.classList.remove("recording");
           els.micBtn.setAttribute("aria-pressed", "false");
           els.micBtn.setAttribute("aria-label", "Mulai mendengarkan");
           els.panel.classList.remove("listening-on");
-          els.micCaption.textContent = segments.length ? "Tekan untuk lanjut bicara" : "Tekan untuk mulai bicara";
-          els.micHint.textContent = "Suara dari mikrofon langsung diubah jadi teks. Ucapkan tanda baca seperti “titik” atau “koma” bila perlu.";
+          els.micCaption.textContent = hasTranscriptText()
+            ? "Tekan untuk mulai paragraf baru"
+            : "Tekan untuk mulai bicara";
+          els.micHint.textContent = "Suara langsung jadi teks dalam satu paragraf. Jeda pendek otomatis jadi koma, jeda lebih lama jadi titik — sesi hanya berhenti saat kamu menekan Stop.";
           els.lang.disabled = false;
           if (!fromError) {
             if (micPermission === "granted") {
-              setStatus("ready", segments.length ? "Berhenti — mikrofon siap" : "Mikrofon siap");
+              setStatus("ready", hasTranscriptText() ? "Berhenti — mikrofon siap" : "Mikrofon siap");
             } else {
-              setStatus("", segments.length ? "Berhenti — transkrip tersimpan di halaman" : "Siap");
+              setStatus("", hasTranscriptText() ? "Berhenti — transkrip tersimpan di halaman" : "Siap");
             }
           }
           updateStatsAndButtons();
@@ -1027,28 +1297,61 @@
 
         /* ---------- export ---------- */
 
+        // Salin/TXT: satu paragraf per sesi.
         function transcriptText() {
-          return segments
-            .map(function (s) { return s.text.trim(); })
+          return paragraphs
+            .map(function (p) { return p.text.trim(); })
             .filter(Boolean)
-            .join("\n");
+            .join("\n\n");
+        }
+
+        // Potongan untuk SRT: cap waktu internal per potongan ucapan tetap
+        // disimpan walau tampilan/TXT satu paragraf, dan tanda baca
+        // otomatis ikut tercermin. Bila paragraf diedit manual, teks hasil
+        // edit dibagi lagi ke potongan-potongan itu sebanding jumlah
+        // katanya agar subtitle ikut berubah.
+        function srtChunksFor(p) {
+          if (!p.chunks.length) return [];
+          if (p.text.trim() === p.composedText.trim()) return p.chunks;
+          var words = p.text.trim().split(/\s+/).filter(Boolean);
+          if (!words.length) return [];
+          var weights = p.chunks.map(function (c) {
+            return Math.max(1, c.text.trim().split(/\s+/).filter(Boolean).length);
+          });
+          var totalWeight = weights.reduce(function (a, b) { return a + b; }, 0);
+          var out = [];
+          var used = 0;
+          var acc = 0;
+          p.chunks.forEach(function (chunk, i) {
+            acc += weights[i];
+            var upto = i === p.chunks.length - 1
+              ? words.length
+              : Math.round((words.length * acc) / totalWeight);
+            upto = Math.max(used, Math.min(words.length, upto));
+            var text = words.slice(used, upto).join(" ");
+            used = upto;
+            if (text) out.push({ start: chunk.start, end: chunk.end, text: text });
+          });
+          return out;
         }
 
         function srtText() {
           var lines = [];
           var prevEnd = 0;
           var n = 0;
-          segments.forEach(function (seg) {
-            var text = seg.text.trim();
-            if (!text) return;
-            n++;
-            var start = Math.max(seg.start, prevEnd);
-            var end = Math.max(seg.end, start + 800);
-            prevEnd = end;
-            lines.push(String(n));
-            lines.push(fmtSrt(start) + " --> " + fmtSrt(end));
-            lines.push(text);
-            lines.push("");
+          paragraphs.forEach(function (p) {
+            srtChunksFor(p).forEach(function (chunk) {
+              var text = chunk.text.trim();
+              if (!text) return;
+              n++;
+              var start = Math.max(chunk.start, prevEnd);
+              var end = Math.max(chunk.end, start + 800);
+              prevEnd = end;
+              lines.push(String(n));
+              lines.push(fmtSrt(start) + " --> " + fmtSrt(end));
+              lines.push(text);
+              lines.push("");
+            });
           });
           return lines.join("\n");
         }
@@ -1141,19 +1444,28 @@
             return;
           }
           disarmClear();
-          segments = [];
+          paragraphs = [];
+          els.paragraphs.innerHTML = "";
           lastFinalText = "";
           baseOffsetMs = 0;
           if (runStartedAt !== null) runStartedAt = Date.now();
-          currentSegStartMs = null;
-          renderAllSegments();
+          resetChunk();
+          lastSpeechAtMs = null;
+          interimRaw = "";
+          currentParagraph = null;
+          // Bila sesi masih berjalan, sesi yang sama lanjut di paragraf kosong.
+          if (shouldListen) {
+            createParagraph(true);
+            renderInterim();
+          }
+          updateStatsAndButtons();
           updateTimer();
           if (!shouldListen) {
             if (micPermission === "granted") setStatus("ready", "Mikrofon siap");
             else setStatus("", "Siap");
           }
           els.micCaption.textContent = shouldListen
-            ? "Mendengarkan — tekan untuk berhenti"
+            ? "Mendengarkan — tekan Stop untuk berhenti"
             : "Tekan untuk mulai bicara";
           showToast("Transkrip dihapus");
         });
@@ -1164,11 +1476,6 @@
           els.clearBtn.classList.remove("danger-confirm");
           clearTimeout(clearArmTimer);
         }
-
-        window.addEventListener("resize", function () {
-          var tas = els.segments.querySelectorAll(".segment-text");
-          for (var i = 0; i < tas.length; i++) autoResize(tas[i]);
-        });
 
         /* ---------- init / support check ---------- */
 
